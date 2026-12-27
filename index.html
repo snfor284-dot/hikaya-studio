@@ -225,7 +225,7 @@
 
         <section class="panel">
           <div class="panel-head"><h2>محرك ComfyUI المحلي</h2><span class="scene-num">AI</span></div>
-          <p class="hint" style="margin:0">يشغّل مولدات الصور والفيديو عبر ComfyUI الذي تشغّله أنت على حاسوبك أو خادمك المجاني. لا يوجد مفتاح مدفوع.</p>
+          <p class="hint" style="margin:0">يشغّل مولدات الصور والفيديو عبر ComfyUI الذي تشغّله أنت على حاسوبك. صفحات GitHub تستضيف الواجهة فقط ولا تشغّل الخادم أو GPU. لا يوجد مفتاح مدفوع.</p>
           <div class="health-grid" id="engineHealth">
             <div class="health-item"><b>ComfyUI</b><span>يتم الفحص…</span></div>
             <div class="health-item"><b>FFmpeg</b><span>يتم الفحص…</span></div>
@@ -234,7 +234,7 @@
           </div>
           <label class="upload">＋ ارفع workflow JSON<input id="workflowFile" type="file" accept="application/json,.json"></label>
           <button class="btn primary" id="runComfyBtn" type="button" style="width:100%;margin-top:9px">تشغيل Workflow في ComfyUI</button>
-          <p class="hint" id="comfyStatus" aria-live="polite">شغّل Server بالقيمة COMFYUI_URL=مثلاً http://127.0.0.1:8188.</p>
+          <p class="hint" id="comfyStatus" aria-live="polite">للتوليد الحقيقي، شغّل server.js وComfyUI على حاسوبك ثم افتح الواجهة من ذلك الخادم.</p>
           <div class="asset-preview" id="comfyOutput">لا توجد نتيجة بعد</div>
         </section>
 
@@ -909,6 +909,11 @@
         const box = $("engineHealth");
         try {
           const response = await fetch("/api/health");
+          if (response.status === 404) {
+            $("comfyStatus").textContent = "الخادم غير متصل بهذه الواجهة الثابتة. شغّلها محلياً عبر node server.js مع COMFYUI_URL.";
+            box.querySelectorAll(".health-item span").forEach((item) => { item.textContent = "يتطلب خادماً محلياً"; });
+            return;
+          }
           if (!response.ok) throw new Error("تعذر فحص المحرك.");
           const health = await response.json();
           box.replaceChildren();

@@ -41,11 +41,11 @@ Open-source code does not automatically make every model checkpoint, voice, or d
 
 ## Publish from an iPhone using GitHub Pages
 
-1. In GitHub, open the repository **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch **main** and folder **/(root)**, then tap **Save**.
-4. Wait for the Pages deployment. The site address will be `https://snfor284-dot.github.io/hikaya-studio/`.
-5. On iPhone, open that address in Safari. Tap **Share → Add to Home Screen → Add**.
+The included GitHub Actions workflow publishes the static interface on each push to `main`. The first deployment may require enabling Pages in repository **Settings → Pages** and selecting **GitHub Actions** as the source if GitHub requests it. The expected site address is `https://snfor284-dot.github.io/hikaya-studio/`.
+
+1. Open the repository **Actions** tab and check the **Publish Hikaya Studio** run.
+2. If GitHub asks to enable Pages, open **Settings → Pages** and select **GitHub Actions** as the source.
+3. Once deployment succeeds, open `https://snfor284-dot.github.io/hikaya-studio/` in iPhone Safari. Tap **Share → Add to Home Screen → Add**.
 6. Create a project, add your character description, and make each scene. After generating a result elsewhere, return to the matching scene and attach its image/video.
 7. Export a `.hikaya.json` backup from the download button. To restore it, use the upload button.
 8. For optional offline use, open the site online and tap **تفعيل وضع دون اتصال**. The worker does not force activation or remove caches. When updates are waiting, close open app tabs and revisit the site.
@@ -57,7 +57,7 @@ The Hugging Face links in the app are searches for community Spaces, not promise
 
 The app now includes a same-origin adapter to a self-hosted [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI). It sends no API key and never requires a paid service.
 
-On a computer with ComfyUI and optional FFmpeg/Piper/Rhubarb tools:
+GitHub Pages hosts only static files. It cannot run `server.js`, ComfyUI, or GPU models. For actual AI generation, on a computer you control, install ComfyUI and optionally FFmpeg/Piper/Rhubarb:
 
 ```bash
 git clone https://github.com/Comfy-Org/ComfyUI.git
@@ -83,4 +83,4 @@ Open `http://127.0.0.1:8766` locally. In the **محرك ComfyUI المحلي** p
 
 ComfyUI model weights are downloaded separately and their licenses differ. This integration does not promise Disney-quality output or guaranteed character identity. Use a reference image, IP-Adapter/InstantID, and/or a character LoRA in the workflow to improve consistency.
 
-For a phone to reach a computer on the same Wi-Fi network, set `HOST=0.0.0.0` in the Hikaya server and use the computer's private LAN address. Keep ComfyUI bound to localhost and do not expose it publicly. Do not send private or sensitive assets to public demos.
+For iPhone use with the local AI backend, open the computer-hosted Hikaya address in Safari while both devices are on the same trusted Wi-Fi. The server defaults to localhost for safety. Do not expose ComfyUI or the Hikaya API to the public internet; this simple prototype server is not an authenticated public service. Do not send private or sensitive assets to public demos.
