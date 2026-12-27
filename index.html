@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f2eb">
-  <meta name="description" content="استوديو حكاية: مخطط عربي بسيط لبناء أفلام كرتونية بمساعدة أدوات مجانية.">
+  <meta name="description" content="استوديو حكاية: تخطيط المشاهد وتجميع مقاطع أفلام كرتونية بواجهة عربية.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <title>حكاية — استوديو أفلام الكرتون</title>
@@ -53,7 +53,7 @@
     h3 { font-size: 14px; margin: 0; }
     .hint { color: var(--muted); font-size: 12px; line-height: 1.75; margin: 7px 0 0; }
     label.field { display: block; font-size: 12px; font-weight: 650; margin: 12px 0 6px; }
-    input[type="text"], textarea, select {
+    input[type="text"], input[type="number"], textarea, select {
       width: 100%; padding: 11px 12px; color: var(--ink); background: white;
       border: 1px solid var(--line); border-radius: 11px; outline: none;
     }
@@ -100,6 +100,12 @@
     .toast { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: #27343d; color: white; border-radius: 12px; padding: 11px 15px; font-size: 12px; z-index: 20; display: none; max-width: calc(100vw - 28px); text-align: center; }
     .toast.show { display: block; }
     .file-hidden { display: none; }
+    .render-progress { height: 8px; width: 100%; margin-top: 12px; accent-color: var(--blue); }
+    .download-result { display: inline-flex; margin-top: 11px; padding: 11px 13px; border-radius: 11px; background: var(--mint); color: var(--blue-dark); font-size: 12px; font-weight: 700; text-decoration: none; }
+    .download-result[hidden] { display: none; }
+    .health-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 10px 0; }
+    .health-item { border: 1px solid var(--line); border-radius: 10px; background: #f8f6f1; padding: 9px; font-size: 11px; }
+    .health-item b { display: block; margin-bottom: 3px; }
     @media (max-width: 700px) {
       .shell { padding: 12px 12px calc(38px + env(safe-area-inset-bottom)); }
       header { margin-bottom: 14px; }
@@ -152,6 +158,10 @@
           <input id="projectTitle" type="text" data-project="title" maxlength="80" placeholder="مثال: رحلة سلمى إلى القمر">
           <label class="field" for="story">فكرة القصة</label>
           <textarea id="story" data-project="story" placeholder="ماذا يحدث في قصتك؟"></textarea>
+          <div class="row" style="margin-top:9px">
+            <button class="btn" id="storyToScenesBtn" type="button">قسّم النص إلى مشاهد أولية</button>
+            <span class="hint">تقسيم محلي بسيط؛ لا يستخدم ذكاءً اصطناعياً.</span>
+          </div>
         </section>
 
         <section class="panel">
@@ -201,7 +211,31 @@
               <span><strong>تركيب الفيلم على iPhone</strong><small>افتح iMovie وضع المقاطع بالترتيب</small></span><span class="external">↗</span>
             </a>
           </div>
-          <div class="warning"><b>مهم:</b> هذه روابط إلى أدوات خارجية وليست تكاملاً آلياً معها. أنشئ الملف في الأداة، ثم ارجع إلى حكاية وأرفقه بالمشهد. لا يوجد حالياً تصيير فيلم أو رسوم 3D أو مزامنة شفاه داخل هذه الصفحة.</div>
+          <div class="warning"><b>مهم:</b> هذه روابط إلى أدوات خارجية وليست توليداً آلياً داخل الصفحة. أنشئ الملف في الأداة ثم أرفقه بالمشهد. لا يوجد هنا توليد نماذج 3D أو حركة تلقائية للوجه والجسم.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>تصدير فيلم من المشاهد</h2><span class="scene-num">▶</span></div>
+          <p class="hint" style="margin:0">يجمع الصور/الفيديوهات والصوت المرفق لكل مشهد في ملف واحد باستخدام إمكانات المتصفح. على Safari قد يعمل التصدير بصيغة MP4؛ إذا لم يدعم الجهاز التسجيل، نزّل الأصول واجمعها في iMovie.</p>
+          <button class="btn primary" id="renderMovieBtn" type="button" style="width:100%;margin-top:12px">إنشاء ملف الفيديو</button>
+          <progress class="render-progress" id="renderProgress" max="100" value="0" hidden></progress>
+          <p class="hint" id="renderStatus" aria-live="polite">أرفق وسائط للمشاهد قبل التصدير، وأبقِ الصفحة مفتوحة.</p>
+          <a class="download-result" id="movieDownload" hidden>اضغط لتنزيل الفيلم</a>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>محرك ComfyUI المحلي</h2><span class="scene-num">AI</span></div>
+          <p class="hint" style="margin:0">يشغّل مولدات الصور والفيديو عبر ComfyUI الذي تشغّله أنت على حاسوبك أو خادمك المجاني. لا يوجد مفتاح مدفوع.</p>
+          <div class="health-grid" id="engineHealth">
+            <div class="health-item"><b>ComfyUI</b><span>يتم الفحص…</span></div>
+            <div class="health-item"><b>FFmpeg</b><span>يتم الفحص…</span></div>
+            <div class="health-item"><b>Piper</b><span>يتم الفحص…</span></div>
+            <div class="health-item"><b>Rhubarb</b><span>يتم الفحص…</span></div>
+          </div>
+          <label class="upload">＋ ارفع workflow JSON<input id="workflowFile" type="file" accept="application/json,.json"></label>
+          <button class="btn primary" id="runComfyBtn" type="button" style="width:100%;margin-top:9px">تشغيل Workflow في ComfyUI</button>
+          <p class="hint" id="comfyStatus" aria-live="polite">شغّل Server بالقيمة COMFYUI_URL=مثلاً http://127.0.0.1:8188.</p>
+          <div class="asset-preview" id="comfyOutput">لا توجد نتيجة بعد</div>
         </section>
 
         <section class="panel">
@@ -246,19 +280,43 @@
       const blankScene = (n) => ({
         id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
         title: `المشهد ${n}`, action: "", emotion: "", gesture: "", dialogue: "",
-        media: "", mediaType: "", mediaName: ""
+        media: "", mediaType: "", mediaName: "", audio: "", audioName: "", duration: 5
       });
       const freshProject = () => ({
         title: "حكايتي الأولى", story: "", characterName: "", characterLook: "",
         artStyle: "رسوم ثلاثية الأبعاد لطيفة، ألوان دافئة، إضاءة سينمائية ناعمة",
         characterImage: "", characterImageName: "", scenes: [blankScene(1)]
       });
+      function normalizeProject(value) {
+        const base = freshProject();
+        const sourceScenes = Array.isArray(value.scenes) && value.scenes.length ? value.scenes : base.scenes;
+        const safeData = (data, prefix) =>
+        typeof data === "string" && data.startsWith(prefix) && data.length <= 50 * 1024 * 1024 ? data : "";
+        return {
+          ...base,
+          ...value,
+          characterImage: safeData(value.characterImage, "data:image/"),
+          scenes: sourceScenes.map((scene, index) => ({
+            ...blankScene(index + 1),
+            ...scene,
+            id: typeof scene.id === "string" && scene.id ? scene.id : blankScene(index + 1).id,
+            media: /^(image|video)\//.test(scene.mediaType || "")
+              ? safeData(scene.media, `data:${scene.mediaType.split("/")[0]}/`)
+              : "",
+            mediaType: /^(image|video)\//.test(scene.mediaType || "") ? scene.mediaType : "",
+            audio: safeData(scene.audio, "data:audio/"),
+            duration: Math.min(60, Math.max(1, Number(scene.duration) || 5))
+          }))
+        };
+      }
       let project = freshProject();
       let activeId = project.scenes[0].id;
       let database;
       let saveTimer;
       let toastTimer;
       let previewIndex = 0;
+      let comfyWorkflow = null;
+      let comfyWorkflowName = "";
       const $ = (id) => document.getElementById(id);
 
       function openDatabase() {
@@ -341,7 +399,7 @@
           const strong = document.createElement("strong");
           strong.textContent = scene.title || `المشهد ${index + 1}`;
           const small = document.createElement("small");
-          small.textContent = scene.mediaName || scene.dialogue || "أضف وصفاً أو حواراً";
+          small.textContent = scene.mediaName || scene.audioName || scene.dialogue || "أضف وصفاً أو حواراً";
           text.append(strong, small);
           item.append(num, text);
           list.append(item);
@@ -392,6 +450,7 @@
         row.append(field("التعبير", "emotion", scene.emotion, "فرح، دهشة…", "text", true));
         row.append(field("حركة الجسم", "gesture", scene.gesture, "تلويح، قفز…", "text", true));
         host.append(row);
+        host.append(field("مدة المشهد بالثواني", "duration", scene.duration || 5, "5", "number"));
         host.append(field("الحوار العربي", "dialogue", scene.dialogue, "اكتب جملة الشخصية هنا.", "textarea"));
         const uploadRow = document.createElement("div");
         uploadRow.className = "row";
@@ -406,6 +465,16 @@
         fileInput.className = "file-hidden";
         uploadLabel.append(fileInput);
         uploadRow.append(uploadLabel);
+        const audioLabel = document.createElement("label");
+        audioLabel.className = "upload";
+        audioLabel.textContent = "＋ أرفق صوت الحوار";
+        const audioInput = document.createElement("input");
+        audioInput.type = "file";
+        audioInput.accept = "audio/*";
+        audioInput.dataset.sceneAudio = "true";
+        audioInput.className = "file-hidden";
+        audioLabel.append(audioInput);
+        uploadRow.append(audioLabel);
         if (scene.media) {
           const clear = document.createElement("button");
           clear.className = "btn danger";
@@ -413,6 +482,14 @@
           clear.dataset.clearMedia = "true";
           clear.textContent = "إزالة الملف";
           uploadRow.append(clear);
+        }
+        if (scene.audio) {
+          const clearAudio = document.createElement("button");
+          clearAudio.className = "btn danger";
+          clearAudio.type = "button";
+          clearAudio.dataset.clearAudio = "true";
+          clearAudio.textContent = "إزالة الصوت";
+          uploadRow.append(clearAudio);
         }
         host.append(uploadRow);
         const preview = document.createElement("div");
@@ -433,6 +510,15 @@
           preview.append(image);
         }
         host.append(preview);
+        if (scene.audio) {
+          const audio = document.createElement("audio");
+          audio.controls = true;
+          audio.preload = "metadata";
+          audio.src = scene.audio;
+          audio.style.width = "100%";
+          audio.style.marginTop = "10px";
+          host.append(audio);
+        }
         const promptButton = document.createElement("button");
         promptButton.className = "btn soft";
         promptButton.type = "button";
@@ -448,7 +534,12 @@
         label.className = "field";
         label.textContent = labelText;
         const input = type === "textarea" ? document.createElement("textarea") : document.createElement("input");
-        if (type !== "textarea") input.type = "text";
+        if (type !== "textarea") input.type = type === "number" ? "number" : "text";
+        if (type === "number") {
+          input.min = "1";
+          input.max = "60";
+          input.step = "1";
+        }
         if (type === "textarea") input.className = "small-area";
         input.value = value || "";
         input.placeholder = placeholder;
@@ -497,6 +588,7 @@
       async function attachCharacter(file) {
         if (!file) return;
         if (!file.type.startsWith("image/")) return toast("اختر صورة للشخصية.");
+        if (file.size > 35 * 1024 * 1024) return toast("الصورة أكبر من 35 ميغابايت؛ قلّصها ثم جرّب مجدداً.");
         try {
           project.characterImage = await readAsDataURL(file);
           project.characterImageName = file.name;
@@ -518,6 +610,38 @@
           queueSave();
           toast("أُضيف الملف إلى المشهد.");
         } catch (error) { toast(error.message); }
+      }
+      async function attachSceneAudio(file) {
+        if (!file) return;
+        if (!file.type.startsWith("audio/")) return toast("اختر ملفاً صوتياً.");
+        if (file.size > 35 * 1024 * 1024) return toast("الصوت أكبر من 35 ميغابايت؛ قلّصه ثم جرّب مجدداً.");
+        try {
+          const scene = activeScene();
+          scene.audio = await readAsDataURL(file);
+          scene.audioName = file.name;
+          renderScenes();
+          queueSave();
+          toast("أُضيف صوت الحوار إلى المشهد.");
+        } catch (error) { toast(error.message); }
+      }
+      function splitStoryIntoScenes() {
+        const story = project.story.trim();
+        if (!story) return toast("اكتب فكرة القصة أولاً.");
+        const hasContent = project.scenes.some((scene) =>
+          scene.action || scene.dialogue || scene.media || scene.audio
+        );
+        if (hasContent && !confirm("سيُستبدل ترتيب المشاهد الحالي بمشاهد أولية من القصة. هل تريد المتابعة؟")) return;
+        const parts = story.split(/\n+/).flatMap((line) => line.match(/[^.!؟]+[.!؟]?/gu) || [])
+          .map((part) => part.trim()).filter(Boolean).slice(0, 12);
+        project.scenes = (parts.length ? parts : [story]).map((part, index) => ({
+          ...blankScene(index + 1),
+          title: `المشهد ${index + 1}`,
+          action: part
+        }));
+        activeId = project.scenes[0].id;
+        renderScenes();
+        queueSave();
+        toast(`تم إعداد ${project.scenes.length} مشاهد أولية. راجعها وعدّلها.`);
       }
       function renderVoices() {
         const select = $("voiceSelect");
@@ -577,6 +701,323 @@
         $("nextSceneBtn").disabled = previewIndex === project.scenes.length - 1;
         $("previewModal").classList.add("open");
       }
+      function drawWrappedText(context, text, x, y, maxWidth, lineHeight, maxLines) {
+        const words = String(text || "").split(/\s+/).filter(Boolean);
+        const lines = [];
+        let line = "";
+        for (const word of words) {
+          const candidate = line ? `${line} ${word}` : word;
+          if (context.measureText(candidate).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        }
+        if (line) lines.push(line);
+        context.direction = "rtl";
+        context.textAlign = "center";
+        lines.slice(0, maxLines).forEach((value, index) => context.fillText(value, x, y + index * lineHeight, maxWidth));
+      }
+      function paintMovieFrame(context, canvas, scene, visual) {
+        context.fillStyle = "#18232b";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        if (visual && visual.readyState !== 0 && visual.naturalWidth !== 0 || visual && visual.videoWidth) {
+          const width = visual.videoWidth || visual.naturalWidth;
+          const height = visual.videoHeight || visual.naturalHeight;
+          if (width && height) {
+            const scale = Math.min(canvas.width / width, canvas.height / height);
+            const drawWidth = width * scale;
+            const drawHeight = height * scale;
+            context.drawImage(visual, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
+          }
+        }
+        const shade = context.createLinearGradient(0, canvas.height * 0.65, 0, canvas.height);
+        shade.addColorStop(0, "rgba(12,18,24,0)");
+        shade.addColorStop(1, "rgba(12,18,24,.82)");
+        context.fillStyle = shade;
+        context.fillRect(0, canvas.height * 0.62, canvas.width, canvas.height * 0.38);
+        context.fillStyle = "#fffefa";
+        context.font = "600 34px -apple-system, BlinkMacSystemFont, Arial, sans-serif";
+        drawWrappedText(context, scene.title, canvas.width / 2, 58, canvas.width - 100, 42, 1);
+        context.font = "28px -apple-system, BlinkMacSystemFont, Arial, sans-serif";
+        drawWrappedText(context, scene.dialogue, canvas.width / 2, canvas.height - 92, canvas.width - 120, 40, 2);
+      }
+      function dataUrlToArrayBuffer(dataUrl) {
+        const encoded = dataUrl.split(",")[1];
+        if (!encoded) throw new Error("ملف الصوت غير صالح.");
+        const binary = atob(encoded);
+        const bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+        return bytes.buffer;
+      }
+      function waitForMedia(element, eventName) {
+        return new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error("انتهت مهلة تحميل أحد ملفات المشهد.")), 30000);
+          element.addEventListener(eventName, () => { clearTimeout(timeout); resolve(); }, { once: true });
+          element.addEventListener("error", () => { clearTimeout(timeout); reject(new Error("تعذر قراءة أحد ملفات المشهد.")); }, { once: true });
+        });
+      }
+      async function loadVisual(scene) {
+        if (!scene.media) return null;
+        const response = await fetch(scene.media);
+        if (!response.ok) throw new Error("تعذر قراءة ملف الصورة أو الفيديو.");
+        const objectUrl = URL.createObjectURL(await response.blob());
+        try {
+          if (scene.mediaType.startsWith("video/")) {
+            const video = document.createElement("video");
+            video.src = objectUrl;
+            video.preload = "auto";
+            video.muted = true;
+            video.playsInline = true;
+            video.loop = true;
+            const loaded = waitForMedia(video, "loadeddata");
+            video.load();
+            await loaded;
+            return { element: video, objectUrl };
+          }
+          const image = new Image();
+          const loaded = waitForMedia(image, "load");
+          image.src = objectUrl;
+          await loaded;
+          return { element: image, objectUrl };
+        } catch (error) {
+          URL.revokeObjectURL(objectUrl);
+          throw error;
+        }
+      }
+      async function renderMovie() {
+        const button = $("renderMovieBtn");
+        const progress = $("renderProgress");
+        const status = $("renderStatus");
+        const link = $("movieDownload");
+        if (button.disabled) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream || !AudioContextClass) {
+          return toast("تصدير الفيديو غير مدعوم في هذا المتصفح. اجمع الملفات في iMovie.");
+        }
+        button.disabled = true;
+        link.hidden = true;
+        progress.hidden = false;
+        progress.value = 0;
+        status.textContent = "جارٍ تجهيز المشاهد والصوت…";
+        const canvas = document.createElement("canvas");
+        canvas.width = 1280;
+        canvas.height = 720;
+        const context = canvas.getContext("2d");
+        const canvasStream = canvas.captureStream(24);
+        let audioContext;
+        let recorder;
+        let stream;
+        let currentVisual = null;
+        let movieUrl = "";
+        const chunks = [];
+        try {
+          audioContext = new AudioContextClass();
+          await audioContext.resume();
+          const audioDestination = audioContext.createMediaStreamDestination();
+          stream = new MediaStream([...canvasStream.getVideoTracks(), ...audioDestination.stream.getAudioTracks()]);
+          const candidates = [
+            "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+            "video/mp4",
+            "video/webm;codecs=vp9,opus",
+            "video/webm"
+          ];
+          const mimeType = candidates.find((type) => MediaRecorder.isTypeSupported?.(type));
+          recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+          const recorded = new Promise((resolve, reject) => {
+            recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+            recorder.onerror = () => reject(new Error("توقف تسجيل الفيديو في المتصفح."));
+            recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || "video/webm" }));
+          });
+          recorded.catch(() => {});
+          recorder.start(500);
+          for (let index = 0; index < project.scenes.length; index += 1) {
+            const scene = project.scenes[index];
+            status.textContent = `جارٍ تسجيل المشهد ${index + 1} من ${project.scenes.length}…`;
+            currentVisual = await loadVisual(scene);
+            const visual = currentVisual?.element || null;
+            if (visual instanceof HTMLVideoElement) {
+              try { await visual.play(); }
+              catch { throw new Error("اضغط بدء التصدير مرة أخرى بعد السماح بتشغيل الفيديو، أو صدّر المشهد في iMovie."); }
+            }
+            let audioBuffer = null;
+            if (scene.audio) audioBuffer = await audioContext.decodeAudioData(dataUrlToArrayBuffer(scene.audio));
+            const requestedDuration = Math.min(60, Math.max(1, Number(scene.duration) || 5));
+            const videoDuration = visual instanceof HTMLVideoElement && Number.isFinite(visual.duration)
+              ? Math.min(requestedDuration, visual.duration)
+              : requestedDuration;
+            const duration = Math.max(videoDuration, audioBuffer?.duration || 0);
+            if (duration > 60) throw new Error("مدة صوت المشهد تتجاوز 60 ثانية؛ قصّ الصوت ثم أعد المحاولة.");
+            let audioSource;
+            if (audioBuffer) {
+              audioSource = audioContext.createBufferSource();
+              audioSource.buffer = audioBuffer;
+              audioSource.connect(audioDestination);
+              audioSource.start();
+            }
+            const startedAt = performance.now();
+            while ((performance.now() - startedAt) / 1000 < duration) {
+              paintMovieFrame(context, canvas, scene, visual);
+              await new Promise((resolve) => requestAnimationFrame(resolve));
+            }
+            if (audioSource) {
+              try { audioSource.stop(); } catch {}
+            }
+            if (visual instanceof HTMLVideoElement) {
+              visual.pause();
+              visual.removeAttribute("src");
+              visual.load();
+            }
+            if (currentVisual) URL.revokeObjectURL(currentVisual.objectUrl);
+            currentVisual = null;
+            progress.value = Math.round(((index + 1) / project.scenes.length) * 100);
+          }
+          recorder.stop();
+          const blob = await recorded;
+          movieUrl = URL.createObjectURL(blob);
+          if (link.dataset.objectUrl) URL.revokeObjectURL(link.dataset.objectUrl);
+          link.href = movieUrl;
+          link.download = `${(project.title || "hikaya").replace(/[^\p{L}\p{N}-]+/gu, "-")}.${blob.type.includes("mp4") ? "mp4" : "webm"}`;
+          link.textContent = `تنزيل الفيلم (${blob.type.includes("mp4") ? "MP4" : "WebM"})`;
+          link.hidden = false;
+          status.textContent = "اكتمل التسجيل. اضغط رابط التنزيل واحفظ الملف في تطبيق «الملفات».";
+        } catch (error) {
+          if (recorder?.state === "recording") {
+            try { recorder.stop(); } catch {}
+          }
+          status.textContent = `لم يكتمل التصدير: ${error.message}`;
+          toast(error.message);
+        } finally {
+          if (currentVisual) {
+            if (currentVisual.element instanceof HTMLVideoElement) {
+              currentVisual.element.pause();
+              currentVisual.element.removeAttribute("src");
+              currentVisual.element.load();
+            }
+            URL.revokeObjectURL(currentVisual.objectUrl);
+          }
+          if (stream) stream.getTracks().forEach((track) => track.stop());
+          canvasStream.getTracks().forEach((track) => track.stop());
+          if (audioContext && audioContext.state !== "closed") await audioContext.close();
+          button.disabled = false;
+          if (progress.value === 100) progress.hidden = true;
+          if (movieUrl) link.dataset.objectUrl = movieUrl;
+        }
+      }
+      async function refreshEngineHealth() {
+        const box = $("engineHealth");
+        try {
+          const response = await fetch("/api/health");
+          if (!response.ok) throw new Error("تعذر فحص المحرك.");
+          const health = await response.json();
+          box.replaceChildren();
+          const items = [
+            ["ComfyUI", health.comfy],
+            ["FFmpeg", health.ffmpeg],
+            ["Piper", health.piper],
+            ["Rhubarb", health.rhubarb],
+          ];
+          items.forEach(([name, value]) => {
+            const item = document.createElement("div");
+            item.className = "health-item";
+            const label = document.createElement("b");
+            label.textContent = name;
+            const state = document.createElement("span");
+            state.textContent = value;
+            item.append(label, state);
+            box.append(item);
+          });
+        } catch (error) {
+          $("comfyStatus").textContent = error.message;
+        }
+      }
+      async function loadComfyWorkflow(file) {
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || typeof parsed !== "object") throw new Error("ملف Workflow غير صالح.");
+          comfyWorkflow = parsed.prompt && typeof parsed.prompt === "object" ? parsed.prompt : parsed;
+          comfyWorkflowName = file.name;
+          $("comfyStatus").textContent = `تم تحميل Workflow: ${file.name}.`;
+        } catch (error) {
+          comfyWorkflow = null;
+          comfyWorkflowName = "";
+          $("comfyStatus").textContent = `تعذر تحميل Workflow: ${error.message}`;
+        }
+      }
+      function findFirstOutput(historyEntry) {
+        if (!historyEntry || typeof historyEntry !== "object") return null;
+        for (const node of Object.values(historyEntry.outputs || {})) {
+          for (const key of ["images", "gifs", "videos"]) {
+            if (Array.isArray(node[key])) {
+              for (const item of node[key]) {
+                if (item && item.filename) return item;
+              }
+            }
+          }
+        }
+        return null;
+      }
+      async function runComfyWorkflow() {
+        if (!comfyWorkflow) return toast("ارفع ملف workflow بصيغة JSON أولاً.");
+        const button = $("runComfyBtn");
+        const status = $("comfyStatus");
+        button.disabled = true;
+        status.textContent = "جارٍ إرسال Workflow إلى ComfyUI…";
+        try {
+          const response = await fetch("/api/comfy/prompt", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: comfyWorkflow }),
+          });
+          const submitted = await response.json();
+          if (!response.ok) throw new Error(submitted.error || "فشل إرسال Workflow.");
+          const promptId = submitted.prompt_id;
+          if (!promptId) throw new Error("لم تُرجع المهمة معرّفاً.");
+          let historyEntry = null;
+          for (let attempt = 0; attempt < 180; attempt += 1) {
+            const historyResponse = await fetch(`/api/comfy/history/${encodeURIComponent(promptId)}`);
+            const history = await historyResponse.json();
+            if (!historyResponse.ok) throw new Error(history.error || "تعذر قراءة النتيجة.");
+            if (history[promptId]) {
+              historyEntry = history[promptId];
+              const output = findFirstOutput(historyEntry);
+              if (output) break;
+            }
+            status.textContent = `جارٍ توليد النتيجة… ${attempt + 1}`;
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+          }
+          const output = findFirstOutput(historyEntry);
+          if (!output) throw new Error("انتهى الانتظار من دون ملف ناتج.");
+          const params = new URLSearchParams({
+            filename: output.filename,
+            subfolder: output.subfolder || "",
+            type: output.type || "output",
+          });
+          const url = `/api/comfy/output?${params}`;
+          const outputBox = $("comfyOutput");
+          outputBox.replaceChildren();
+          const ext = `.${output.filename.toLowerCase().split(".").pop()}`;
+          const element = [".png", ".jpg", ".jpeg", ".webp"].includes(ext)
+            ? document.createElement("img")
+            : document.createElement("video");
+          if (element.tagName === "VIDEO") {
+            element.controls = true;
+            element.playsInline = true;
+            element.preload = "metadata";
+          }
+          element.src = url;
+          element.alt = comfyWorkflowName || "نتيجة ComfyUI";
+          outputBox.append(element);
+          status.textContent = "اكتمل التوليد داخل ComfyUI.";
+        } catch (error) {
+          status.textContent = `تعذر التوليد: ${error.message}`;
+          toast(error.message);
+        } finally {
+          button.disabled = false;
+        }
+      }
       function downloadProject() {
         const json = JSON.stringify({ format: "hikaya-studio-v1", exportedAt: new Date().toISOString(), project }, null, 2);
         const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
@@ -603,8 +1044,7 @@
           const parsed = JSON.parse(await file.text());
           const incoming = parsed.project || parsed;
           if (!incoming || !Array.isArray(incoming.scenes)) throw new Error("الملف لا يبدو مشروع حكاية صالحاً.");
-          project = { ...freshProject(), ...incoming };
-          if (!project.scenes.length) project.scenes = [blankScene(1)];
+          project = normalizeProject(incoming);
           activeId = project.scenes[0].id;
           fillProjectFields();
           renderCharacterImage();
@@ -620,6 +1060,7 @@
             queueSave();
           });
         });
+        $("storyToScenesBtn").addEventListener("click", splitStoryIntoScenes);
         $("characterImage").addEventListener("change", (event) => attachCharacter(event.target.files[0]));
         $("addSceneBtn").addEventListener("click", () => {
           const scene = blankScene(project.scenes.length + 1);
@@ -642,12 +1083,13 @@
           const chip = [...$("sceneList").querySelectorAll("[data-select-scene]")].find((item) => item.dataset.selectScene === scene.id);
           if (chip) {
             chip.querySelector("strong").textContent = scene.title || "مشهد بلا عنوان";
-            chip.querySelector("small").textContent = scene.mediaName || scene.dialogue || "أضف وصفاً أو حواراً";
+            chip.querySelector("small").textContent = scene.mediaName || scene.audioName || scene.dialogue || "أضف وصفاً أو حواراً";
           }
           queueSave();
         });
         $("sceneEditor").addEventListener("change", (event) => {
           if (event.target.matches("[data-scene-media]")) attachSceneMedia(event.target.files[0]);
+          if (event.target.matches("[data-scene-audio]")) attachSceneAudio(event.target.files[0]);
         });
         $("sceneEditor").addEventListener("click", (event) => {
           if (event.target.id === "copyScenePrompt") return copyText(makePrompt(activeScene()));
@@ -656,6 +1098,13 @@
             scene.media = "";
             scene.mediaType = "";
             scene.mediaName = "";
+            renderScenes();
+            queueSave();
+          }
+          if (event.target.closest("[data-clear-audio]")) {
+            const scene = activeScene();
+            scene.audio = "";
+            scene.audioName = "";
             renderScenes();
             queueSave();
           }
@@ -681,6 +1130,9 @@
           [project.characterName, project.characterLook, project.artStyle, "حافظ على التصميم نفسه في كل المشاهد."].filter(Boolean).join(" — ")
         ));
         $("speakBtn").addEventListener("click", speakDialogue);
+        $("renderMovieBtn").addEventListener("click", renderMovie);
+        $("workflowFile").addEventListener("change", (event) => loadComfyWorkflow(event.target.files[0]));
+        $("runComfyBtn").addEventListener("click", runComfyWorkflow);
         $("offlineBtn").addEventListener("click", enableOfflineSupport);
         $("previewBtn").addEventListener("click", () => showPreview(0));
         $("closePreviewBtn").addEventListener("click", () => $("previewModal").classList.remove("open"));
@@ -705,7 +1157,7 @@
         try {
           database = await openDatabase();
           const saved = await readSaved();
-          if (saved && Array.isArray(saved.scenes)) project = saved;
+          if (saved && Array.isArray(saved.scenes)) project = normalizeProject(saved);
           if (!project.scenes.length) project.scenes = [blankScene(1)];
           activeId = project.scenes[0].id;
           fillProjectFields();
@@ -713,6 +1165,7 @@
           renderScenes();
           $("saveState").textContent = "محفوظ على هذا الجهاز";
           bindEvents();
+          refreshEngineHealth();
         } catch (error) {
           $("saveState").textContent = "تعذّر فتح التخزين";
           renderScenes();
