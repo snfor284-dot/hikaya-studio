@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f2eb">
+  <meta name="description" content="استوديو حكاية: مخطط عربي بسيط لبناء أفلام كرتونية بمساعدة أدوات مجانية.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>حكاية — استوديو أفلام الكرتون</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f2eb;
+      --card: #fffefa;
+      --ink: #232b35;
+      --muted: #707985;
+      --line: #e7e2d8;
+      --blue: #426d83;
+      --blue-dark: #315568;
+      --mint: #e4f0e9;
+      --peach: #f8e6d8;
+      --red: #a64e43;
+      --shadow: 0 12px 30px #2833400b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, input, textarea, select { font: inherit; }
+    button, a, label.upload { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .shell { max-width: 1040px; margin: auto; padding: 18px 16px 70px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 22px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 15px; color: white; background: var(--blue); font-size: 23px; }
+    h1 { margin: 0; font-size: 21px; letter-spacing: -.3px; }
+    .subbrand { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .save-state { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .save-state::before { content: ""; width: 8px; height: 8px; display: inline-block; margin-left: 6px; border-radius: 99px; background: #64a183; }
+    .hero { border-radius: 22px; background: #e7eee9; padding: 20px; margin-bottom: 16px; }
+    .hero h2 { font-size: 19px; margin: 0 0 7px; }
+    .hero p { color: #53645d; font-size: 13px; line-height: 1.8; margin: 0; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
+    .step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 10px; min-height: 72px; }
+    .step b { display: block; font-size: 12px; margin-bottom: 5px; }
+    .step span { color: var(--muted); font-size: 11px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 14px; align-items: start; }
+    .stack { display: grid; gap: 14px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 17px; box-shadow: var(--shadow); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+    h2 { font-size: 16px; margin: 0; }
+    h3 { font-size: 14px; margin: 0; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.75; margin: 7px 0 0; }
+    label.field { display: block; font-size: 12px; font-weight: 650; margin: 12px 0 6px; }
+    input[type="text"], textarea, select {
+      width: 100%; padding: 11px 12px; color: var(--ink); background: white;
+      border: 1px solid var(--line); border-radius: 11px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: #88a6b2; box-shadow: 0 0 0 3px #426d8317; }
+    textarea { min-height: 80px; resize: vertical; line-height: 1.7; }
+    .small-area { min-height: 62px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn { border: 1px solid var(--line); border-radius: 11px; padding: 10px 13px; background: white; color: var(--ink); font-size: 12px; font-weight: 650; min-height: 42px; }
+    .btn:hover { border-color: #b7c8ce; }
+    .btn.primary { color: white; background: var(--blue); border-color: var(--blue); }
+    .btn.primary:hover { background: var(--blue-dark); }
+    .btn.soft { background: var(--mint); border-color: var(--mint); }
+    .btn.danger { color: var(--red); }
+    .btn.icon { min-width: 42px; padding: 8px; }
+    .upload { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 9px 13px; border: 1px dashed #9baeb4; border-radius: 11px; color: var(--blue-dark); background: #f7faf8; font-size: 12px; font-weight: 650; cursor: pointer; }
+    .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .ref-preview, .asset-preview { margin-top: 11px; background: #f2f0eb; border-radius: 13px; overflow: hidden; min-height: 90px; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+    .ref-preview img { width: 100%; max-height: 280px; object-fit: contain; display: block; }
+    .asset-preview img, .asset-preview video { width: 100%; max-height: 300px; object-fit: contain; display: block; background: #17191c; }
+    .scene-list { display: grid; gap: 8px; margin-bottom: 12px; }
+    .scene-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: right; width: 100%; background: #f8f6f1; border: 1px solid var(--line); border-radius: 12px; padding: 11px; color: var(--ink); }
+    .scene-chip.active { border-color: #7898a4; background: #eef4f1; }
+    .scene-chip small { display: block; color: var(--muted); margin-top: 4px; font-size: 11px; }
+    .scene-num { display: grid; place-items: center; flex: 0 0 29px; width: 29px; height: 29px; border-radius: 9px; background: white; color: var(--blue-dark); font-size: 12px; }
+    .scene-text { flex: 1; min-width: 0; }
+    .scene-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; font-size: 12px; }
+    .scene-controls { display: flex; gap: 6px; }
+    .scene-controls .btn { min-height: 34px; padding: 6px 9px; }
+    .tools { display: grid; gap: 8px; }
+    .tool-link { text-decoration: none; display: flex; justify-content: space-between; align-items: center; gap: 9px; padding: 12px; background: #f8f6f1; border: 1px solid var(--line); border-radius: 12px; }
+    .tool-link strong { font-size: 12px; display: block; }
+    .tool-link small { color: var(--muted); font-size: 11px; display: block; margin-top: 4px; line-height: 1.5; }
+    .external { color: var(--blue); font-size: 17px; }
+    .warning { border-right: 3px solid #d5a176; border-radius: 8px; background: #fff7ec; padding: 10px 12px; color: #755837; font-size: 11px; line-height: 1.8; margin-top: 12px; }
+    .empty { color: var(--muted); text-align: center; padding: 14px; font-size: 12px; }
+    .footer-note { color: var(--muted); text-align: center; font-size: 11px; line-height: 1.8; padding: 20px 10px 0; }
+    .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px; background: #141b22d9; z-index: 10; }
+    .modal.open { display: flex; }
+    .theater { width: min(720px, 100%); background: var(--card); border-radius: 18px; padding: 14px; }
+    .theater-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 2px 12px; }
+    .theater-stage { background: #1d2226; min-height: 210px; border-radius: 12px; display: grid; place-items: center; overflow: hidden; color: white; }
+    .theater-stage img, .theater-stage video { max-width: 100%; max-height: 58vh; display: block; }
+    .theater-caption { font-size: 13px; line-height: 1.8; padding: 10px 3px; }
+    .toast { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: #27343d; color: white; border-radius: 12px; padding: 11px 15px; font-size: 12px; z-index: 20; display: none; max-width: calc(100vw - 28px); text-align: center; }
+    .toast.show { display: block; }
+    .file-hidden { display: none; }
+    @media (max-width: 700px) {
+      .shell { padding: 12px 12px calc(38px + env(safe-area-inset-bottom)); }
+      header { margin-bottom: 14px; }
+      h1 { font-size: 18px; }
+      .hero { padding: 16px; border-radius: 18px; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .layout { grid-template-columns: 1fr; }
+      .panel { padding: 15px; }
+      .save-state { font-size: 0; }
+      .save-state::before { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark" aria-hidden="true">ح</div>
+        <div><h1>حكاية</h1><div class="subbrand">استوديو قصص كرتونية — نسخة تجريبية مجانية</div></div>
+      </div>
+      <div class="row">
+        <span class="save-state" id="saveState" aria-live="polite">محفوظ على هذا الجهاز</span>
+        <button class="btn icon" id="exportBtn" type="button" aria-label="تصدير المشروع" title="تصدير نسخة احتياطية">⬇</button>
+        <button class="btn icon" id="importBtn" type="button" aria-label="استيراد مشروع" title="استيراد مشروع">⬆</button>
+        <input class="file-hidden" id="importFile" type="file" accept="application/json,.json">
+      </div>
+    </header>
+
+    <section class="hero">
+      <h2>من الفكرة إلى مشاهد فيلمك ✨</h2>
+      <p>اكتب القصة، ثبّت وصف الشخصية، أضف مشاهدك وجرّب أدوات مجانية من المتصفح. لا يحتاج هذا النموذج إلى حسابات AI أو مفاتيح API؛ الملفات تبقى في متصفح جهازك.</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="offlineBtn" type="button">تفعيل وضع دون اتصال</button>
+        <span class="hint">اختياري؛ لا يبدأ التخزين دون اتصال إلا بعد ضغطك.</span>
+      </div>
+    </section>
+
+    <section class="steps" aria-label="خطوات العمل">
+      <div class="step"><b>١ — صمّم</b><span>وصف وبطاقة مرجعية</span></div>
+      <div class="step"><b>٢ — خطّط</b><span>مشاهد وحركة وحوار</span></div>
+      <div class="step"><b>٣ — أنشئ</b><span>جرّب الأدوات المجانية</span></div>
+      <div class="step"><b>٤ — ركّب</b><span>رتّب المقاطع في iMovie</span></div>
+    </section>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head"><h2>مشروعي</h2><button class="btn soft" id="previewBtn" type="button">▶ معاينة المشاهد</button></div>
+          <label class="field" for="projectTitle">عنوان الفيلم</label>
+          <input id="projectTitle" type="text" data-project="title" maxlength="80" placeholder="مثال: رحلة سلمى إلى القمر">
+          <label class="field" for="story">فكرة القصة</label>
+          <textarea id="story" data-project="story" placeholder="ماذا يحدث في قصتك؟"></textarea>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>بطاقة الشخصية الثابتة</h2><span class="scene-num">١</span></div>
+          <label class="field" for="characterName">اسم الشخصية</label>
+          <input id="characterName" type="text" data-project="characterName" maxlength="60" placeholder="اسم بطلتك">
+          <label class="field" for="characterLook">الوصف الذي نكرره في كل مشهد</label>
+          <textarea id="characterLook" data-project="characterLook" placeholder="مثال: أرنبة صغيرة بلون كريمي، أذنان طويلتان، عينان عسليتان، معطف أزرق وأزرار صفراء."></textarea>
+          <label class="field" for="artStyle">الأسلوب البصري</label>
+          <input id="artStyle" type="text" data-project="artStyle" maxlength="150" placeholder="مثال: رسوم ثلاثية الأبعاد لطيفة، إضاءة سينمائية دافئة">
+          <div class="row" style="margin-top:11px">
+            <label class="upload">＋ أضف صورة مرجعية<input id="characterImage" type="file" accept="image/*"></label>
+            <button class="btn" id="copyPromptBtn" type="button">نسخ وصف الشخصية</button>
+          </div>
+          <div class="ref-preview" id="characterPreview">لم تُضف صورة مرجعية بعد</div>
+          <p class="hint">استخدم الصورة والوصف نفسيهما مع كل مشهد. أدوات المرجع تحسّن التشابه لكنها لا تضمن تطابق الوجه أو الألوان.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>المشاهد</h2>
+            <button class="btn primary" id="addSceneBtn" type="button">＋ مشهد جديد</button>
+          </div>
+          <div class="scene-list" id="sceneList"></div>
+          <div id="sceneEditor"></div>
+        </section>
+      </div>
+
+      <aside class="stack">
+        <section class="panel">
+          <div class="panel-head"><h2>جرّب أدوات مجانية</h2><span class="scene-num">↗</span></div>
+          <p class="hint" style="margin:0 0 12px">تفتح الروابط صفحات بحث عن عروض تجريبية يشغّلها المجتمع. اختر عرضاً يعمل من Safari؛ قد يكون مزدحماً أو يتوقف، ولا ترفع محتوى خاصاً.</p>
+          <div class="tools">
+            <a class="tool-link" href="https://huggingface.co/spaces?search=text%20to%20image" target="_blank" rel="noopener noreferrer">
+              <span><strong>إنشاء صورة للشخصية</strong><small>عروض تحويل النص إلى صورة</small></span><span class="external">↗</span>
+            </a>
+            <a class="tool-link" href="https://huggingface.co/spaces?search=Wan2.1" target="_blank" rel="noopener noreferrer">
+              <span><strong>تحريك صورة إلى فيديو</strong><small>ابحث عن عروض Wan / image-to-video</small></span><span class="external">↗</span>
+            </a>
+            <a class="tool-link" href="https://huggingface.co/spaces?search=Arabic%20TTS" target="_blank" rel="noopener noreferrer">
+              <span><strong>تجربة صوت عربي</strong><small>العروض المجانية تختلف في التوفر واللهجة</small></span><span class="external">↗</span>
+            </a>
+            <a class="tool-link" href="https://huggingface.co/spaces/TMElyralab/MuseTalk" target="_blank" rel="noopener noreferrer">
+              <span><strong>تجربة مزامنة الشفاه</strong><small>MuseTalk للوجوه البشرية؛ قد لا يناسب الكرتون</small></span><span class="external">↗</span>
+            </a>
+            <a class="tool-link" href="https://apps.apple.com/app/imovie/id377298193" target="_blank" rel="noopener noreferrer">
+              <span><strong>تركيب الفيلم على iPhone</strong><small>افتح iMovie وضع المقاطع بالترتيب</small></span><span class="external">↗</span>
+            </a>
+          </div>
+          <div class="warning"><b>مهم:</b> هذه روابط إلى أدوات خارجية وليست تكاملاً آلياً معها. أنشئ الملف في الأداة، ثم ارجع إلى حكاية وأرفقه بالمشهد. لا يوجد حالياً تصيير فيلم أو رسوم 3D أو مزامنة شفاه داخل هذه الصفحة.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>صوت الحوار على هذا الجهاز</h2><span class="scene-num">ع</span></div>
+          <label class="field" for="voiceSelect">الصوت المتاح في Safari / iPhone</label>
+          <select id="voiceSelect"><option value="">الصوت العربي الافتراضي بالجهاز</option></select>
+          <button class="btn soft" id="speakBtn" type="button" style="width:100%;margin-top:10px">🔊 استمع إلى حوار المشهد</button>
+          <p class="hint">يستخدم أصوات النظام المتاحة فقط. لا ينشئ ملفاً صوتياً قابلاً للتنزيل؛ جرّب عرض تحويل النص العربي إلى كلام في الروابط أعلاه إذا أردت حفظ الصوت.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>ما يعمل على iPhone؟</h2></div>
+          <p class="hint" style="margin:0"><b>يعمل هنا:</b> تخطيط المشاهد، رفع صورة/مقطع، تكرار وصف الشخصية، المعاينة، والقراءة الصوتية إذا وفر iOS صوتاً عربياً.</p>
+          <p class="hint"><b>يعمل عبر Safari عند توفر عرض مجاني:</b> بعض أدوات الصور والفيديو والصوت المستضافة، مع طوابير وحدود غير مضمونة.</p>
+          <p class="hint"><b>ليس على الهاتف:</b> تشغيل ComfyUI أو Wan محلياً، Blender، MuseTalk، أو Rhubarb. هذه أدوات كمبيوتر/موارد GPU. جودة احترافية أو تطابق ثابت غير مضمون بأدوات مجانية.</p>
+        </section>
+      </aside>
+    </div>
+    <p class="footer-note">مشروع حكاية يحفظ بياناته محلياً في متصفح هذا الجهاز. صدّر نسخة احتياطية قبل مسح بيانات Safari أو تغيير الجهاز. الصور والفيديوهات الكبيرة قد تتجاوز مساحة التخزين المتاحة.</p>
+  </main>
+
+  <div class="modal" id="previewModal" role="dialog" aria-modal="true" aria-label="معاينة الفيلم">
+    <div class="theater">
+      <div class="theater-top"><h3 id="previewTitle">معاينة المشاهد</h3><button class="btn icon" id="closePreviewBtn" type="button" aria-label="إغلاق">✕</button></div>
+      <div class="theater-stage" id="theaterStage">أضف صورة أو فيديو إلى المشهد لعرضه هنا</div>
+      <div class="theater-caption" id="theaterCaption"></div>
+      <div class="row" style="justify-content:space-between">
+        <button class="btn" id="previousSceneBtn" type="button">→ السابق</button>
+        <span class="hint" id="previewCount"></span>
+        <button class="btn primary" id="nextSceneBtn" type="button">التالي ←</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const DB_NAME = "hikaya-studio";
+      const DB_VERSION = 1;
+      const STORE = "projects";
+      const blankScene = (n) => ({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        title: `المشهد ${n}`, action: "", emotion: "", gesture: "", dialogue: "",
+        media: "", mediaType: "", mediaName: ""
+      });
+      const freshProject = () => ({
+        title: "حكايتي الأولى", story: "", characterName: "", characterLook: "",
+        artStyle: "رسوم ثلاثية الأبعاد لطيفة، ألوان دافئة، إضاءة سينمائية ناعمة",
+        characterImage: "", characterImageName: "", scenes: [blankScene(1)]
+      });
+      let project = freshProject();
+      let activeId = project.scenes[0].id;
+      let database;
+      let saveTimer;
+      let toastTimer;
+      let previewIndex = 0;
+      const $ = (id) => document.getElementById(id);
+
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) return reject(new Error("المتصفح لا يدعم التخزين المحلي المطلوب."));
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onupgradeneeded = () => request.result.createObjectStore(STORE);
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error || new Error("تعذر فتح مساحة التخزين."));
+        });
+      }
+      function readSaved() {
+        return new Promise((resolve, reject) => {
+          const request = database.transaction(STORE, "readonly").objectStore(STORE).get("main");
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => reject(request.error || new Error("تعذر قراءة المشروع."));
+        });
+      }
+      function writeSaved(value) {
+        return new Promise((resolve, reject) => {
+          const transaction = database.transaction(STORE, "readwrite");
+          transaction.objectStore(STORE).put(value, "main");
+          transaction.oncomplete = resolve;
+          transaction.onerror = () => reject(transaction.error || new Error("تعذر حفظ المشروع."));
+          transaction.onabort = () => reject(transaction.error || new Error("أُلغي حفظ المشروع."));
+        });
+      }
+      function toast(message) {
+        $("toast").textContent = message;
+        $("toast").classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2800);
+      }
+      function queueSave() {
+        $("saveState").textContent = "جارٍ الحفظ…";
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(async () => {
+          try {
+            await writeSaved(project);
+            $("saveState").textContent = "محفوظ على هذا الجهاز";
+          } catch (error) {
+            $("saveState").textContent = "تعذّر الحفظ";
+            toast(`تعذّر حفظ المشروع: ${error.message}`);
+          }
+        }, 350);
+      }
+      function activeScene() {
+        return project.scenes.find((scene) => scene.id === activeId) || project.scenes[0];
+      }
+      function fillProjectFields() {
+        document.querySelectorAll("[data-project]").forEach((input) => {
+          input.value = project[input.dataset.project] || "";
+        });
+      }
+      function renderCharacterImage() {
+        const box = $("characterPreview");
+        box.replaceChildren();
+        if (!project.characterImage) {
+          box.textContent = "لم تُضف صورة مرجعية بعد";
+          return;
+        }
+        const image = document.createElement("img");
+        image.src = project.characterImage;
+        image.alt = project.characterImageName || "مرجع الشخصية";
+        box.append(image);
+      }
+      function renderScenes() {
+        const list = $("sceneList");
+        list.replaceChildren();
+        project.scenes.forEach((scene, index) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = `scene-chip${scene.id === activeId ? " active" : ""}`;
+          item.dataset.selectScene = scene.id;
+          const num = document.createElement("span");
+          num.className = "scene-num";
+          num.textContent = String(index + 1);
+          const text = document.createElement("span");
+          text.className = "scene-text";
+          const strong = document.createElement("strong");
+          strong.textContent = scene.title || `المشهد ${index + 1}`;
+          const small = document.createElement("small");
+          small.textContent = scene.mediaName || scene.dialogue || "أضف وصفاً أو حواراً";
+          text.append(strong, small);
+          item.append(num, text);
+          list.append(item);
+        });
+        renderSceneEditor();
+      }
+      function renderSceneEditor() {
+        const host = $("sceneEditor");
+        host.replaceChildren();
+        const scene = activeScene();
+        if (!scene) {
+          host.innerHTML = '<div class="empty">أضف مشهداً للبدء.</div>';
+          return;
+        }
+        const index = project.scenes.indexOf(scene) + 1;
+        const head = document.createElement("div");
+        head.className = "panel-head";
+        head.style.marginTop = "16px";
+        const title = document.createElement("h3");
+        title.textContent = `تفاصيل المشهد ${index}`;
+        const controls = document.createElement("div");
+        controls.className = "scene-controls";
+        const up = document.createElement("button");
+        up.className = "btn";
+        up.type = "button";
+        up.textContent = "↑";
+        up.title = "تحريك للأعلى";
+        up.dataset.move = "-1";
+        const down = document.createElement("button");
+        down.className = "btn";
+        down.type = "button";
+        down.textContent = "↓";
+        down.title = "تحريك للأسفل";
+        down.dataset.move = "1";
+        const remove = document.createElement("button");
+        remove.className = "btn danger";
+        remove.type = "button";
+        remove.textContent = "حذف";
+        remove.dataset.removeScene = "true";
+        controls.append(up, down, remove);
+        head.append(title, controls);
+        host.append(head);
+        host.append(field("اسم المشهد", "title", scene.title, "مثال: لقاء في الحديقة", "text"));
+        host.append(field("ماذا يحدث؟", "action", scene.action, "اكتب الفعل وحركة الكاميرا أو المكان.", "textarea"));
+        const row = document.createElement("div");
+        row.className = "row";
+        row.style.gap = "10px";
+        row.append(field("التعبير", "emotion", scene.emotion, "فرح، دهشة…", "text", true));
+        row.append(field("حركة الجسم", "gesture", scene.gesture, "تلويح، قفز…", "text", true));
+        host.append(row);
+        host.append(field("الحوار العربي", "dialogue", scene.dialogue, "اكتب جملة الشخصية هنا.", "textarea"));
+        const uploadRow = document.createElement("div");
+        uploadRow.className = "row";
+        uploadRow.style.marginTop = "10px";
+        const uploadLabel = document.createElement("label");
+        uploadLabel.className = "upload";
+        uploadLabel.textContent = "＋ أرفق صورة أو فيديو";
+        const fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = "image/*,video/*";
+        fileInput.dataset.sceneMedia = "true";
+        fileInput.className = "file-hidden";
+        uploadLabel.append(fileInput);
+        uploadRow.append(uploadLabel);
+        if (scene.media) {
+          const clear = document.createElement("button");
+          clear.className = "btn danger";
+          clear.type = "button";
+          clear.dataset.clearMedia = "true";
+          clear.textContent = "إزالة الملف";
+          uploadRow.append(clear);
+        }
+        host.append(uploadRow);
+        const preview = document.createElement("div");
+        preview.className = "asset-preview";
+        if (!scene.media) {
+          preview.textContent = "معاينة الصورة أو الفيديو ستظهر هنا";
+        } else if (scene.mediaType.startsWith("video/")) {
+          const video = document.createElement("video");
+          video.src = scene.media;
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+          preview.append(video);
+        } else {
+          const image = document.createElement("img");
+          image.src = scene.media;
+          image.alt = scene.mediaName || "وسائط المشهد";
+          preview.append(image);
+        }
+        host.append(preview);
+        const promptButton = document.createElement("button");
+        promptButton.className = "btn soft";
+        promptButton.type = "button";
+        promptButton.id = "copyScenePrompt";
+        promptButton.textContent = "نسخ وصف جاهز للأداة";
+        promptButton.style.marginTop = "10px";
+        host.append(promptButton);
+      }
+      function field(labelText, key, value, placeholder, type, compact = false) {
+        const wrap = document.createElement("div");
+        wrap.style.flex = compact ? "1 1 130px" : "1 1 100%";
+        const label = document.createElement("label");
+        label.className = "field";
+        label.textContent = labelText;
+        const input = type === "textarea" ? document.createElement("textarea") : document.createElement("input");
+        if (type !== "textarea") input.type = "text";
+        if (type === "textarea") input.className = "small-area";
+        input.value = value || "";
+        input.placeholder = placeholder;
+        input.maxLength = type === "textarea" ? 600 : 100;
+        input.dataset.sceneField = key;
+        label.htmlFor = `field-${key}`;
+        input.id = `field-${key}`;
+        wrap.append(label, input);
+        return wrap;
+      }
+      function makePrompt(scene) {
+        const parts = [
+          project.artStyle && `الأسلوب: ${project.artStyle}`,
+          project.characterName && `الشخصية: ${project.characterName}`,
+          project.characterLook && `تفاصيل ثابتة للشخصية: ${project.characterLook}`,
+          "حافظ على الوجه والألوان والملابس والتناسبات نفسها كما في الصورة المرجعية.",
+          scene.action && `المشهد: ${scene.action}`,
+          scene.emotion && `تعبير الوجه: ${scene.emotion}`,
+          scene.gesture && `حركة الجسم: ${scene.gesture}`,
+          "لقطة كرتونية واضحة، تكوين بسيط، لا تغيّر تصميم الشخصية."
+        ];
+        return parts.filter(Boolean).join(" ");
+      }
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast("تم النسخ. الصقه في أداة التوليد.");
+        } catch {
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          document.body.append(temp);
+          temp.select();
+          const copied = document.execCommand("copy");
+          temp.remove();
+          toast(copied ? "تم النسخ." : "تعذر النسخ؛ حدّد الوصف وانسخه يدوياً.");
+        }
+      }
+      function readAsDataURL(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("تعذرت قراءة الملف."));
+          reader.readAsDataURL(file);
+        });
+      }
+      async function attachCharacter(file) {
+        if (!file) return;
+        if (!file.type.startsWith("image/")) return toast("اختر صورة للشخصية.");
+        try {
+          project.characterImage = await readAsDataURL(file);
+          project.characterImageName = file.name;
+          renderCharacterImage();
+          queueSave();
+          toast("أُضيفت صورة مرجعية للشخصية.");
+        } catch (error) { toast(error.message); }
+      }
+      async function attachSceneMedia(file) {
+        if (!file) return;
+        if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) return toast("اختر صورة أو فيديو.");
+        if (file.size > 35 * 1024 * 1024) return toast("الملف أكبر من 35 ميغابايت؛ قلّصه على iPhone ثم جرّب مجدداً.");
+        try {
+          const scene = activeScene();
+          scene.media = await readAsDataURL(file);
+          scene.mediaType = file.type;
+          scene.mediaName = file.name;
+          renderScenes();
+          queueSave();
+          toast("أُضيف الملف إلى المشهد.");
+        } catch (error) { toast(error.message); }
+      }
+      function renderVoices() {
+        const select = $("voiceSelect");
+        if (!("speechSynthesis" in window)) {
+          select.innerHTML = '<option value="">القراءة الصوتية غير مدعومة في هذا المتصفح</option>';
+          return;
+        }
+        const old = select.value;
+        const voices = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("ar"));
+        select.replaceChildren(new Option(voices.length ? "اختر صوتاً عربياً" : "الصوت العربي الافتراضي بالجهاز", ""));
+        voices.forEach((voice, index) => {
+          const option = new Option(`${voice.name} — ${voice.lang}`, String(index));
+          option.dataset.voiceName = voice.name;
+          select.add(option);
+        });
+        if (old) select.value = old;
+      }
+      function speakDialogue() {
+        const scene = activeScene();
+        if (!("speechSynthesis" in window)) return toast("القراءة الصوتية غير متاحة في هذا المتصفح.");
+        if (!scene || !scene.dialogue.trim()) return toast("أضف حواراً للمشهد أولاً.");
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(scene.dialogue);
+        utterance.lang = "ar";
+        utterance.rate = 0.9;
+        const available = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("ar"));
+        const choice = $("voiceSelect").value;
+        if (choice && available[Number(choice)]) utterance.voice = available[Number(choice)];
+        else if (available[0]) utterance.voice = available[0];
+        utterance.onerror = () => toast("تعذر تشغيل الصوت؛ تحقق من إعدادات الصوت في iPhone.");
+        speechSynthesis.speak(utterance);
+      }
+      function showPreview(index) {
+        if (!project.scenes.length) return toast("أضف مشهداً للمعاينة.");
+        previewIndex = Math.max(0, Math.min(index, project.scenes.length - 1));
+        const scene = project.scenes[previewIndex];
+        $("previewTitle").textContent = project.title || "معاينة المشاهد";
+        $("previewCount").textContent = `${previewIndex + 1} / ${project.scenes.length}`;
+        $("theaterCaption").textContent = `${scene.title || ""}${scene.dialogue ? " — " + scene.dialogue : ""}`;
+        const stage = $("theaterStage");
+        stage.replaceChildren();
+        if (!scene.media) {
+          stage.textContent = "لا توجد وسائط في هذا المشهد بعد";
+        } else if (scene.mediaType.startsWith("video/")) {
+          const video = document.createElement("video");
+          video.src = scene.media;
+          video.controls = true;
+          video.playsInline = true;
+          stage.append(video);
+        } else {
+          const image = document.createElement("img");
+          image.src = scene.media;
+          image.alt = scene.title || "صورة المشهد";
+          stage.append(image);
+        }
+        $("previousSceneBtn").disabled = previewIndex === 0;
+        $("nextSceneBtn").disabled = previewIndex === project.scenes.length - 1;
+        $("previewModal").classList.add("open");
+      }
+      function downloadProject() {
+        const json = JSON.stringify({ format: "hikaya-studio-v1", exportedAt: new Date().toISOString(), project }, null, 2);
+        const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${(project.title || "hikaya").replace(/[^\p{L}\p{N}-]+/gu, "-")}.hikaya.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        toast("نُزّلت نسخة احتياطية للمشروع ووسائطه.");
+      }
+      async function enableOfflineSupport() {
+        if (!("serviceWorker" in navigator)) return toast("هذا المتصفح لا يدعم وضع دون اتصال.");
+        try {
+          await navigator.serviceWorker.register("./sw.js");
+          await navigator.serviceWorker.ready;
+          toast("تم تفعيل وضع دون اتصال. قد يتطلب التحديث إغلاق الصفحات المفتوحة.");
+        } catch (error) {
+          toast(`تعذر تفعيل وضع دون اتصال: ${error.message}`);
+        }
+      }
+      async function importProject(file) {
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const incoming = parsed.project || parsed;
+          if (!incoming || !Array.isArray(incoming.scenes)) throw new Error("الملف لا يبدو مشروع حكاية صالحاً.");
+          project = { ...freshProject(), ...incoming };
+          if (!project.scenes.length) project.scenes = [blankScene(1)];
+          activeId = project.scenes[0].id;
+          fillProjectFields();
+          renderCharacterImage();
+          renderScenes();
+          queueSave();
+          toast("تم استيراد المشروع.");
+        } catch (error) { toast(`تعذر الاستيراد: ${error.message}`); }
+      }
+      function bindEvents() {
+        document.querySelectorAll("[data-project]").forEach((input) => {
+          input.addEventListener("input", () => {
+            project[input.dataset.project] = input.value;
+            queueSave();
+          });
+        });
+        $("characterImage").addEventListener("change", (event) => attachCharacter(event.target.files[0]));
+        $("addSceneBtn").addEventListener("click", () => {
+          const scene = blankScene(project.scenes.length + 1);
+          project.scenes.push(scene);
+          activeId = scene.id;
+          renderScenes();
+          queueSave();
+        });
+        $("sceneList").addEventListener("click", (event) => {
+          const chip = event.target.closest("[data-select-scene]");
+          if (!chip) return;
+          activeId = chip.dataset.selectScene;
+          renderScenes();
+        });
+        $("sceneEditor").addEventListener("input", (event) => {
+          const key = event.target.dataset.sceneField;
+          if (!key) return;
+          const scene = activeScene();
+          scene[key] = event.target.value;
+          const chip = [...$("sceneList").querySelectorAll("[data-select-scene]")].find((item) => item.dataset.selectScene === scene.id);
+          if (chip) {
+            chip.querySelector("strong").textContent = scene.title || "مشهد بلا عنوان";
+            chip.querySelector("small").textContent = scene.mediaName || scene.dialogue || "أضف وصفاً أو حواراً";
+          }
+          queueSave();
+        });
+        $("sceneEditor").addEventListener("change", (event) => {
+          if (event.target.matches("[data-scene-media]")) attachSceneMedia(event.target.files[0]);
+        });
+        $("sceneEditor").addEventListener("click", (event) => {
+          if (event.target.id === "copyScenePrompt") return copyText(makePrompt(activeScene()));
+          if (event.target.closest("[data-clear-media]")) {
+            const scene = activeScene();
+            scene.media = "";
+            scene.mediaType = "";
+            scene.mediaName = "";
+            renderScenes();
+            queueSave();
+          }
+          const moveButton = event.target.closest("[data-move]");
+          if (moveButton) {
+            const from = project.scenes.findIndex((scene) => scene.id === activeId);
+            const to = from + Number(moveButton.dataset.move);
+            if (to >= 0 && to < project.scenes.length) {
+              [project.scenes[from], project.scenes[to]] = [project.scenes[to], project.scenes[from]];
+              renderScenes();
+              queueSave();
+            }
+          }
+          if (event.target.closest("[data-remove-scene]")) {
+            if (project.scenes.length === 1) return toast("يجب أن يحتوي المشروع على مشهد واحد على الأقل.");
+            project.scenes = project.scenes.filter((scene) => scene.id !== activeId);
+            activeId = project.scenes[0].id;
+            renderScenes();
+            queueSave();
+          }
+        });
+        $("copyPromptBtn").addEventListener("click", () => copyText(
+          [project.characterName, project.characterLook, project.artStyle, "حافظ على التصميم نفسه في كل المشاهد."].filter(Boolean).join(" — ")
+        ));
+        $("speakBtn").addEventListener("click", speakDialogue);
+        $("offlineBtn").addEventListener("click", enableOfflineSupport);
+        $("previewBtn").addEventListener("click", () => showPreview(0));
+        $("closePreviewBtn").addEventListener("click", () => $("previewModal").classList.remove("open"));
+        $("previewModal").addEventListener("click", (event) => {
+          if (event.target === $("previewModal")) $("previewModal").classList.remove("open");
+        });
+        $("previousSceneBtn").addEventListener("click", () => showPreview(previewIndex - 1));
+        $("nextSceneBtn").addEventListener("click", () => showPreview(previewIndex + 1));
+        $("exportBtn").addEventListener("click", downloadProject);
+        $("importBtn").addEventListener("click", () => $("importFile").click());
+        $("importFile").addEventListener("change", (event) => {
+          importProject(event.target.files[0]);
+          event.target.value = "";
+        });
+        if ("speechSynthesis" in window) {
+          renderVoices();
+          speechSynthesis.addEventListener?.("voiceschanged", renderVoices);
+          speechSynthesis.onvoiceschanged = renderVoices;
+        }
+      }
+      async function start() {
+        try {
+          database = await openDatabase();
+          const saved = await readSaved();
+          if (saved && Array.isArray(saved.scenes)) project = saved;
+          if (!project.scenes.length) project.scenes = [blankScene(1)];
+          activeId = project.scenes[0].id;
+          fillProjectFields();
+          renderCharacterImage();
+          renderScenes();
+          $("saveState").textContent = "محفوظ على هذا الجهاز";
+          bindEvents();
+        } catch (error) {
+          $("saveState").textContent = "تعذّر فتح التخزين";
+          renderScenes();
+          bindEvents();
+          toast(`تعذر فتح مساحة المشروع: ${error.message}. استخدم تصديراً متكرراً إذا واصلت العمل.`);
+        }
+      }
+      start();
+    })();
+  </script>
+</body>
+</html>
